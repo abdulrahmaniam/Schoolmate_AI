@@ -41,12 +41,12 @@ The mobile app cannot add itself to the administrator list. That prevents a norm
 Set these only in **Edge Functions > Secrets** or with the Supabase CLI:
 
 ```text
-GROQ_API_KEY=your GroqCloud API key
-GROQ_MODEL=llama-3.1-8b-instant
+StudyAI=your GroqCloud API key
+GROQ_MODEL=openai/gpt-oss-20b
 RATE_LIMIT_SALT=a long random private value
 ```
 
-`GROQ_MODEL` is optional because the function uses `llama-3.1-8b-instant` by default.
+`GROQ_MODEL` is optional because the function uses `openai/gpt-oss-20b` by default. `GROQ_API_KEY` is also accepted as a fallback secret name.
 
 Then deploy `answer-question`:
 

@@ -55,6 +55,10 @@ export function findLocalAnswer(
       source: 'local',
     };
   }
+  if (hasAny(question, ['admission', 'admissions', 'enrol', 'enroll', 'apply to school'])) {
+    const admissions = content.academicInfo.admissions.trim();
+    return admissions ? {answer: admissions, source: 'local'} : null;
+  }
   if (hasAny(question, ['contact', 'phone number', 'email', 'address', 'located'])) {
     const contact = content.contact;
     return {

@@ -179,8 +179,8 @@ export default {
     }
 
     const rateSalt = Deno.env.get("RATE_LIMIT_SALT");
-    const groqKey = Deno.env.get("GROQ_API_KEY");
-    const model = Deno.env.get("GROQ_MODEL") || "llama-3.1-8b-instant";
+    const groqKey = Deno.env.get("StudyAI") || Deno.env.get("GROQ_API_KEY");
+    const model = Deno.env.get("GROQ_MODEL") || "openai/gpt-oss-20b";
     if (!rateSalt || !groqKey) {
       return json({ answer: SAFE_ERROR, supported: false }, 503);
     }
@@ -190,7 +190,7 @@ export default {
     const identifierHash = await hashIdentifier(identifier, rateSalt);
     const { data: allowed, error: limitError } = await ctx.supabaseAdmin.rpc(
       "consume_ai_rate_limit",
-      { identifier_hash: identifierHash, maximum_requests: 30 },
+      { p_identifier_hash: identifierHash, p_maximum_requests: 100 },
     );
     if (limitError || !allowed) {
       return json({
@@ -243,7 +243,20 @@ export default {
       );
 
       if (!response.ok) {
-        return json({ answer: SAFE_ERROR, supported: false }, 502);
+        const providerError = await response.json().catch(() => null);
+        const providerMessage = typeof providerError?.error?.message === "string"
+          ? providerError.error.message.slice(0, 300)
+          : "No provider message was returned.";
+        console.error("Groq request failed", {
+          status: response.status,
+          requestId: response.headers.get("x-request-id"),
+          message: providerMessage,
+        });
+        return json({
+          answer: SAFE_ERROR,
+          supported: false,
+          errorCode: `GROQ_${response.status}`,
+        }, 502);
       }
 
       const result = await response.json();

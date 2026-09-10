@@ -91,7 +91,7 @@ export function ChatScreen({onBack}: {onBack: () => void}) {
     <Page scroll={false} contentStyle={styles.page}>
       <ScreenHeader
         title="SchoolMate AI"
-        subtitle="● Online · Official school assistant"
+        subtitle="Official school assistant"
         onBack={onBack}
         action={
           <Pressable onPress={startConversation} style={styles.newButton}>
@@ -178,7 +178,7 @@ function Welcome() {
     <View style={styles.welcome}>
       <View style={styles.aiMark}><Text style={styles.aiMarkText}>AI</Text></View>
       <Text style={styles.welcomeTitle}>How can I help?</Text>
-      <Text style={styles.welcomeBody}>Ask about school timings, teachers, rules, admissions or anything else.</Text>
+      <Text style={styles.welcomeBody}>Ask about school timings, teachers, rules, admissions or other published school information.</Text>
     </View>
   );
 }
@@ -192,7 +192,7 @@ function MessageBubble({message, onSpeak}: {message: ChatMessage; onSpeak: () =>
         <Text style={[styles.bubbleText, !assistant && styles.bubbleTextUser]}>{message.text}</Text>
         {assistant ? (
           <View style={styles.messageMeta}>
-            <Text style={styles.source}>{message.source === 'local' ? 'School knowledge' : message.source === 'ai' ? 'AI-assisted' : 'Offline help'}</Text>
+            <Text style={styles.source}>{message.source === 'local' ? 'School knowledge' : message.source === 'ai' ? 'AI-assisted' : 'Assistant notice'}</Text>
             <Pressable onPress={onSpeak} hitSlop={8}><Text style={styles.speak}>▶ Listen</Text></Pressable>
           </View>
         ) : null}
