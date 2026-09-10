@@ -14,7 +14,7 @@ This file maps the implementation to `SchoolMate_AI_Complete_Requirements.pdf`.
 | Teachers and departments | Complete teacher fields plus editable departments |
 | Timetable | Editable day, time and subject/activity entries with day-based user view and answers |
 | AI knowledge base | Category, question/topic, answer, draft/published status and last-updated timestamp |
-| AI rules | Local answer matcher, limited approved context, strict server system instruction and no fabricated school facts |
+| AI rules | Local answer matcher, server-loaded published context, strict school-only instruction and no fabricated school facts |
 | Voice | Native device speech recognition, recognized question display, shared answer service and configurable TTS |
 | Offline fallback | Cached published content, deterministic local answers and the required friendly connection message |
 | Suggestions | All seven example questions send when tapped |

@@ -57,7 +57,7 @@ export function AdminLoginScreen({onBack, onSuccess}: {onBack: () => void; onSuc
       <Card style={styles.form}>
         <Field label="Email" value={email} onChangeText={setEmail} placeholder="admin@school.edu" keyboardType="email-address" />
         <Field label="Password" value={password} onChangeText={setPassword} placeholder="Your password" secureTextEntry />
-        <Button label="Sign in securely" onPress={login} loading={busy} disabled={!supabaseReady || !email.trim() || !password} />
+        <Button label="Sign in securely" onPress={login} loading={busy} disabled={!email.trim() || !password} />
       </Card>
       <Text style={styles.securityText}>The app uses Supabase Auth. Administrator access is checked against the school’s approved admin list.</Text>
     </Page>

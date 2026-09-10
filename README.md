@@ -6,7 +6,7 @@ SchoolMate AI is an Android digital receptionist for a school. It answers approv
 
 - React Native and TypeScript
 - Supabase Database and Auth
-- Supabase Edge Function for the Gemini API
+- Supabase Edge Function for the GroqCloud API
 - Device speech recognition and text-to-speech
 - AsyncStorage for offline school data, chat history and settings
 
@@ -14,14 +14,13 @@ SchoolMate AI is an Android digital receptionist for a school. It answers approv
 
 1. Create a Supabase project.
 2. Copy `.env.example` to `.env`.
-3. Add the project URL and the **publishable** key to `.env`. Never put a secret key, service-role key or Gemini key in this file.
+3. Add the project URL and the **publishable** key to `.env`. Never put a secret key, service-role key or GroqCloud key in this file.
 4. Link the project with the Supabase CLI, then apply the migration and seed data:
 
 ```text
 npx supabase login
 npx supabase link --project-ref YOUR_PROJECT_REF
-npx supabase db push
-npx supabase seed --linked
+npx supabase db push --include-seed
 ```
 
 If you prefer the Dashboard, run the migration file first and `supabase/seed.sql` second in the SQL editor.
@@ -42,10 +41,12 @@ The mobile app cannot add itself to the administrator list. That prevents a norm
 Set these only in **Edge Functions > Secrets** or with the Supabase CLI:
 
 ```text
-GEMINI_API_KEY=your Gemini Developer API key
-GEMINI_MODEL=gemini-3.5-flash
+GROQ_API_KEY=your GroqCloud API key
+GROQ_MODEL=llama-3.1-8b-instant
 RATE_LIMIT_SALT=a long random private value
 ```
+
+`GROQ_MODEL` is optional because the function uses `llama-3.1-8b-instant` by default.
 
 Then deploy `answer-question`:
 
@@ -53,15 +54,16 @@ Then deploy `answer-question`:
 npx supabase functions deploy answer-question
 ```
 
-The Gemini key remains on Supabase. The mobile app sends only the question and the small set of approved school facts relevant to it. The function validates the public app key, limits requests, caps input and output, and returns friendly errors.
+The GroqCloud key remains on Supabase. The mobile app sends the question and school identifier only. The function validates the public app key, loads published school facts directly from Supabase, limits requests, caps input and output, and returns friendly errors.
 
 ## Data flow
 
 1. The app loads the last published school information from the local cache.
 2. When online, it refreshes published sections from Supabase.
 3. Known school facts are answered on the device.
-4. Other questions go to the Edge Function with relevant approved information only.
-5. Admin edits go into draft sections. Preview uses drafts. Publish copies the drafts to public published sections in one database transaction.
+4. Other school questions go to the Edge Function, which loads relevant published information from Supabase.
+5. Questions without supporting published information receive a safe unavailable-information response; the AI is not called.
+6. Admin edits go into draft sections. Preview uses drafts. Publish copies the drafts to public published sections in one database transaction.
 
 ## Before the demonstration
 
