@@ -1,97 +1,74 @@
-This is a new [**React Native**](https://reactnative.dev) project, bootstrapped using [`@react-native-community/cli`](https://github.com/react-native-community/cli).
+# SchoolMate AI
 
-# Getting Started
+SchoolMate AI is an Android digital receptionist for a school. It answers approved school questions locally when possible, supports text and voice, stores chat history on the device, and gives approved administrators a draft, preview and publish workflow.
 
-> **Note**: Make sure you have completed the [Set Up Your Environment](https://reactnative.dev/docs/set-up-your-environment) guide before proceeding.
+## Stack
 
-## Step 1: Start Metro
+- React Native and TypeScript
+- Supabase Database and Auth
+- Supabase Edge Function for the Gemini API
+- Device speech recognition and text-to-speech
+- AsyncStorage for offline school data, chat history and settings
 
-First, you will need to run **Metro**, the JavaScript build tool for React Native.
+## Connect your Supabase project
 
-To start the Metro dev server, run the following command from the root of your React Native project:
+1. Create a Supabase project.
+2. Copy `.env.example` to `.env`.
+3. Add the project URL and the **publishable** key to `.env`. Never put a secret key, service-role key or Gemini key in this file.
+4. Link the project with the Supabase CLI, then apply the migration and seed data:
 
-```sh
-# Using npm
-npm start
-
-# OR using Yarn
-yarn start
+```text
+npx supabase login
+npx supabase link --project-ref YOUR_PROJECT_REF
+npx supabase db push
+npx supabase seed --linked
 ```
 
-## Step 2: Build and run your app
+If you prefer the Dashboard, run the migration file first and `supabase/seed.sql` second in the SQL editor.
 
-With Metro running, open a new terminal window/pane from the root of your React Native project, and use one of the following commands to build and run your Android or iOS app:
+## Create the first administrator
 
-### Android
+Create the administrator in **Authentication > Users** in the Supabase Dashboard. Copy that user ID, then run this once in the SQL editor:
 
-```sh
-# Using npm
-npm run android
-
-# OR using Yarn
-yarn android
+```sql
+insert into public.app_admins (user_id, school_slug)
+values ('PASTE_AUTH_USER_ID', 'abc-model-school');
 ```
 
-### iOS
+The mobile app cannot add itself to the administrator list. That prevents a normal account from granting itself admin access.
 
-For iOS, remember to install CocoaPods dependencies (this only needs to be run on first clone or after updating native deps).
+## Configure the AI function
 
-The first time you create a new project, run the Ruby bundler to install CocoaPods itself:
+Set these only in **Edge Functions > Secrets** or with the Supabase CLI:
 
-```sh
-bundle install
+```text
+GEMINI_API_KEY=your Gemini Developer API key
+GEMINI_MODEL=gemini-3.5-flash
+RATE_LIMIT_SALT=a long random private value
 ```
 
-Then, and every time you update your native dependencies, run:
+Then deploy `answer-question`:
 
-```sh
-bundle exec pod install
+```text
+npx supabase functions deploy answer-question
 ```
 
-For more information, please visit [CocoaPods Getting Started guide](https://guides.cocoapods.org/using/getting-started.html).
+The Gemini key remains on Supabase. The mobile app sends only the question and the small set of approved school facts relevant to it. The function validates the public app key, limits requests, caps input and output, and returns friendly errors.
 
-```sh
-# Using npm
-npm run ios
+## Data flow
 
-# OR using Yarn
-yarn ios
-```
+1. The app loads the last published school information from the local cache.
+2. When online, it refreshes published sections from Supabase.
+3. Known school facts are answered on the device.
+4. Other questions go to the Edge Function with relevant approved information only.
+5. Admin edits go into draft sections. Preview uses drafts. Publish copies the drafts to public published sections in one database transaction.
 
-If everything is set up correctly, you should see your new app running in the Android Emulator, iOS Simulator, or your connected device.
+## Before the demonstration
 
-This is one way to run your app — you can also build it directly from Android Studio or Xcode.
+- Replace all sample school content in the admin dashboard.
+- Test principal change: save, preview, publish, then ask “Who is the principal?” in user chat.
+- Test voice recognition and playback on a real Android phone because availability depends on the device speech service.
+- Test once with internet disabled to confirm local answers still work.
+- Create a private release signing key before distributing a release APK. The template debug key must not be used for a public release.
 
-## Step 3: Modify your app
-
-Now that you have successfully run the app, let's make changes!
-
-Open `App.tsx` in your text editor of choice and make some changes. When you save, your app will automatically update and reflect these changes — this is powered by [Fast Refresh](https://reactnative.dev/docs/fast-refresh).
-
-When you want to forcefully reload, for example to reset the state of your app, you can perform a full reload:
-
-- **Android**: Press the <kbd>R</kbd> key twice or select **"Reload"** from the **Dev Menu**, accessed via <kbd>Ctrl</kbd> + <kbd>M</kbd> (Windows/Linux) or <kbd>Cmd ⌘</kbd> + <kbd>M</kbd> (macOS).
-- **iOS**: Press <kbd>R</kbd> in iOS Simulator.
-
-## Congratulations! :tada:
-
-You've successfully run and modified your React Native App. :partying_face:
-
-### Now what?
-
-- If you want to add this new React Native code to an existing application, check out the [Integration guide](https://reactnative.dev/docs/integration-with-existing-apps).
-- If you're curious to learn more about React Native, check out the [docs](https://reactnative.dev/docs/getting-started).
-
-# Troubleshooting
-
-If you're having issues getting the above steps to work, see the [Troubleshooting](https://reactnative.dev/docs/troubleshooting) page.
-
-# Learn More
-
-To learn more about React Native, take a look at the following resources:
-
-- [React Native Website](https://reactnative.dev) - learn more about React Native.
-- [Getting Started](https://reactnative.dev/docs/environment-setup) - an **overview** of React Native and how setup your environment.
-- [Learn the Basics](https://reactnative.dev/docs/getting-started) - a **guided tour** of the React Native **basics**.
-- [Blog](https://reactnative.dev/blog) - read the latest official React Native **Blog** posts.
-- [`@facebook/react-native`](https://github.com/facebook/react-native) - the Open Source; GitHub **repository** for React Native.
+Runtime testing and APK generation are intentionally left for the project owner.
